@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    build:
+      context: .
+      dockerfile: Dockerfile.mongo
+    container_name: mongodb_leituras
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: ./api
+    container_name: leituras_api
+    restart: always
+    ports:
+      - "19020:19020"
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/leituras
+      - PORT=19020
+    depends_on:
+      - mongodb
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    container_name: leituras_nginx
+    ports:
+      - "19021:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:

@@ -1,0 +1,348 @@
+openapi: 3.0.0
+info:
+  title: Jogos de Tabuleiro API
+  description: API para gestão de jogos de tabuleiro
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:17000
+    description: Servidor de desenvolvimento
+
+paths:
+  /jogos:
+    get:
+      summary: Listar jogos
+      description: Devolve todos os jogos. Com query ?editora=EEEE filtra por editora.
+      parameters:
+        - in: query
+          name: editora
+          schema:
+            type: string
+          description: Nome da editora para filtrar jogos
+          example: "KOSMOS"
+      responses:
+        '200':
+          description: Lista de jogos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JogoResumo'
+
+    post:
+      summary: Adicionar jogo
+      description: Acrescenta um novo jogo à base de dados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JogoInput'
+            example:
+              _id: "novo-jogo"
+              name: "Novo Jogo"
+              year: 2024
+              category: "Family"
+              minPlayers: 2
+              maxPlayers: 4
+              playingTimeMinutes: 60
+              descriptionEN: "A new board game."
+              autores: []
+              editoras: []
+              mecanicas: []
+              premios: []
+      responses:
+        '201':
+          description: Jogo criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jogo'
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  /jogos/{id}:
+    get:
+      summary: Obter jogo
+      description: Devolve toda a informação do jogo com o identificador passado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          example: "catan"
+      responses:
+        '200':
+          description: Informação do jogo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jogo'
+        '404':
+          description: Jogo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+    put:
+      summary: Atualizar jogo
+      description: Altera o registo do jogo com o identificador passado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          example: "catan"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              year: 1996
+              category: "Strategy"
+      responses:
+        '200':
+          description: Jogo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Jogo'
+        '404':
+          description: Jogo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+    delete:
+      summary: Eliminar jogo
+      description: Elimina o jogo com o identificador passado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          example: "catan"
+      responses:
+        '200':
+          description: Jogo eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Jogo removido"
+        '404':
+          description: Jogo não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  /autores:
+    get:
+      summary: Listar autores
+      description: Devolve a lista de autores ordenada alfabeticamente, com os jogos de cada autor
+      responses:
+        '200':
+          description: Lista de autores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AutorComJogos'
+
+  /categorias:
+    get:
+      summary: Listar categorias
+      description: Devolve a lista de categorias ordenada alfabeticamente, com os jogos de cada categoria
+      responses:
+        '200':
+          description: Lista de categorias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoriaComJogos'
+
+components:
+  schemas:
+    JogoResumo:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "catan"
+        name:
+          type: string
+          example: "Catan"
+        year:
+          type: integer
+          example: 1995
+        category:
+          type: string
+          example: "Family"
+        minPlayers:
+          type: integer
+          example: 3
+
+    Jogo:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "catan"
+        name:
+          type: string
+          example: "Catan"
+        year:
+          type: integer
+          example: 1995
+        category:
+          type: string
+          example: "Family"
+        minPlayers:
+          type: integer
+          example: 3
+        maxPlayers:
+          type: integer
+          example: 4
+        playingTimeMinutes:
+          type: integer
+          example: 120
+        descriptionEN:
+          type: string
+        autores:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+        editoras:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              country:
+                type: string
+        mecanicas:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+        premios:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              year:
+                type: integer
+
+    JogoInput:
+      type: object
+      required:
+        - _id
+        - name
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        year:
+          type: integer
+        category:
+          type: string
+        minPlayers:
+          type: integer
+        maxPlayers:
+          type: integer
+        playingTimeMinutes:
+          type: integer
+        descriptionEN:
+          type: string
+        autores:
+          type: array
+          items:
+            type: object
+        editoras:
+          type: array
+          items:
+            type: object
+        mecanicas:
+          type: array
+          items:
+            type: object
+        premios:
+          type: array
+          items:
+            type: object
+
+    AutorComJogos:
+      type: object
+      properties:
+        nome:
+          type: string
+          example: "Klaus Teuber"
+        jogos:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+
+    CategoriaComJogos:
+      type: object
+      properties:
+        categoria:
+          type: string
+          example: "Family"
+        jogos:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+
+    Erro:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Jogo não encontrado"
